@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { models } from '../../types';
+import { GANTT_COLORS, models } from '../../types';
 import {
     addDays,
     diffDays,
@@ -129,6 +129,7 @@ export function Gantt({ projects, onEdit }: GanttProps) {
                         const left = Math.max(0, diffDays(range.start, start) * dayWidth);
                         const width = Math.max(dayWidth, (diffDays(start, safeEnd) + 1) * dayWidth);
                         const missingClosedAt = project.status === '已结案' && !parseDate(project.closed_at);
+                        const selectedColor = GANTT_COLORS.find(color => color.value === project.gantt_color);
 
                         return (
                             <div className="gantt-row" key={project.id}>
@@ -153,7 +154,14 @@ export function Gantt({ projects, onEdit }: GanttProps) {
                                 >
                                     <button
                                         className={`gantt-bar status-${project.status} ${missingClosedAt ? 'missing-end' : ''}`}
-                                        style={{ left, width }}
+                                        style={{
+                                            left,
+                                            width,
+                                            ...(selectedColor ? {
+                                                backgroundColor: selectedColor.hex,
+                                                color: selectedColor.text,
+                                            } : {}),
+                                        }}
                                         onClick={() => onEdit(project)}
                                         title={`${formatDate(start)} 至 ${missingClosedAt ? '待补结案日期' : formatDate(safeEnd)}`}
                                     >

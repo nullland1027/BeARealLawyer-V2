@@ -88,6 +88,9 @@ func (h *ProjectHandler) UpdateProjects(projects []models.Project) error {
 
 func applyTrackingDates(project *models.Project, previous *models.Project, now time.Time) error {
 	project.EnsureDefaultsAt(now)
+	if !models.IsValidGanttColor(project.GanttColor) {
+		return fmt.Errorf("甘特图颜色无效: %q", project.GanttColor)
+	}
 
 	start, err := time.Parse(time.DateOnly, project.TrackingStart)
 	if err != nil {
@@ -164,6 +167,9 @@ func (h *ProjectHandler) ImportProjects(newProjects []models.Project) (int, erro
 		}
 
 		// Ensure defaults
+		if !models.IsValidGanttColor(p.GanttColor) {
+			p.GanttColor = ""
+		}
 		p.EnsureDefaults()
 
 		// Add to existing projects

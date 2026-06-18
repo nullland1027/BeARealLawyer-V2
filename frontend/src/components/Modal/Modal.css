@@ -59,6 +59,68 @@
   font-size: 0.75rem;
 }
 
+.gantt-color-fieldset {
+  margin: 0 0 15px;
+  padding: 0;
+  border: 0;
+}
+
+.gantt-color-fieldset legend {
+  margin-bottom: 7px;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.gantt-color-picker {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(42px, 1fr));
+  gap: 7px;
+}
+
+.gantt-color-option {
+  min-width: 0;
+  margin: 0;
+  padding: 7px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.gantt-color-option:hover,
+.gantt-color-option.selected {
+  border-color: #007bff;
+  background: var(--column-bg);
+}
+
+.gantt-color-option input {
+  width: auto;
+  margin: 0;
+}
+
+.gantt-color-option small {
+  line-height: 1;
+}
+
+.gantt-color-swatch {
+  width: 24px;
+  height: 14px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.gantt-color-default {
+  height: 14px;
+  line-height: 14px;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  opacity: 0.72;
+}
+
 /* File List */
 .file-list {
   border: 1px solid var(--input-border);

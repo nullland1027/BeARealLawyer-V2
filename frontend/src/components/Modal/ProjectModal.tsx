@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { models, STATUSES } from '../../types';
+import { GANTT_COLORS, models, STATUSES } from '../../types';
 import { SelectFiles, SelectFolder, OpenFile } from '../../../wailsjs/go/main/App';
 import './Modal.css';
 
@@ -191,6 +191,39 @@ export function ProjectModal({
                         )}
                     </div>
                 </div>
+
+                <fieldset className="gantt-color-fieldset">
+                    <legend>甘特图进展条颜色</legend>
+                    <div className="gantt-color-picker">
+                        <label className={`gantt-color-option default ${!editingProject.gantt_color ? 'selected' : ''}`}>
+                            <input
+                                type="radio"
+                                name="gantt-color"
+                                value=""
+                                checked={!editingProject.gantt_color}
+                                onChange={e => updateField('gantt_color', e.target.value)}
+                            />
+                            <span className="gantt-color-default">状态色</span>
+                        </label>
+                        {GANTT_COLORS.map(color => (
+                            <label
+                                key={color.value}
+                                className={`gantt-color-option ${editingProject.gantt_color === color.value ? 'selected' : ''}`}
+                                title={`${color.label}色`}
+                            >
+                                <input
+                                    type="radio"
+                                    name="gantt-color"
+                                    value={color.value}
+                                    checked={editingProject.gantt_color === color.value}
+                                    onChange={e => updateField('gantt_color', e.target.value)}
+                                />
+                                <span className="gantt-color-swatch" style={{ backgroundColor: color.hex }}></span>
+                                <small>{color.label}</small>
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
 
                 <label>阶段</label>
                 <input 

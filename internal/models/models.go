@@ -4,6 +4,16 @@ import "time"
 
 const ClosedStatus = "已结案"
 
+var ganttColors = map[string]struct{}{
+	"red":    {},
+	"orange": {},
+	"yellow": {},
+	"green":  {},
+	"blue":   {},
+	"indigo": {},
+	"violet": {},
+}
+
 // Project represents a legal case/project
 type Project struct {
 	ID        string     `json:"id"`
@@ -19,7 +29,17 @@ type Project struct {
 	// TrackingStart and ClosedAt use YYYY-MM-DD for stable frontend date inputs.
 	TrackingStart string `json:"tracking_start"`
 	ClosedAt      string `json:"closed_at"`
+	GanttColor    string `json:"gantt_color"`
 	SortOrder     int    `json:"sort_order"`
+}
+
+// IsValidGanttColor accepts an empty value for status-based coloring.
+func IsValidGanttColor(color string) bool {
+	if color == "" {
+		return true
+	}
+	_, ok := ganttColors[color]
+	return ok
 }
 
 // EnsureDefaults sets default values for a project

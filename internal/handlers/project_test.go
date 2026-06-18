@@ -43,7 +43,7 @@ func TestImportProjectsRepairsAndDeduplicatesIDs(t *testing.T) {
 		{ID: duplicateID, Name: "首次出现"},
 		{ID: duplicateID, Name: "导入文件内重复"},
 		{ID: "", Name: "缺少 ID"},
-		{ID: "invalid-id", Name: "非法 ID"},
+		{ID: "invalid-id", Name: "非法 ID", GanttColor: "pink"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -68,6 +68,9 @@ func TestImportProjectsRepairsAndDeduplicatesIDs(t *testing.T) {
 			t.Fatalf("duplicate ID after import: %q", project.ID)
 		}
 		seen[project.ID] = struct{}{}
+		if project.Name == "非法 ID" && project.GanttColor != "" {
+			t.Fatalf("invalid imported gantt color was retained: %q", project.GanttColor)
+		}
 	}
 }
 
@@ -81,6 +84,32 @@ func TestSaveProjectReturnsPersistenceError(t *testing.T) {
 
 	if _, err := handler.SaveProject(models.Project{Name: "无法保存"}); err == nil {
 		t.Fatal("expected persistence error")
+	}
+}
+
+func TestSaveProjectPersistsGanttColor(t *testing.T) {
+	handler := newTestProjectHandler(t)
+	saved, err := handler.SaveProject(models.Project{Name: "彩色案件", GanttColor: "violet"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.GanttColor != "violet" {
+		t.Fatalf("unexpected gantt color: %q", saved.GanttColor)
+	}
+
+	projects, err := handler.GetProjects()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if projects[0].GanttColor != "violet" {
+		t.Fatalf("gantt color was not persisted: %q", projects[0].GanttColor)
+	}
+}
+
+func TestSaveProjectRejectsInvalidGanttColor(t *testing.T) {
+	handler := newTestProjectHandler(t)
+	if _, err := handler.SaveProject(models.Project{Name: "非法颜色", GanttColor: "pink"}); err == nil {
+		t.Fatal("expected unsupported gantt color to fail")
 	}
 }
 

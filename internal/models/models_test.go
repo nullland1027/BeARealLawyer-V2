@@ -48,3 +48,15 @@ func TestProjectTrackingStartUsesLegacyCreatedAt(t *testing.T) {
 		t.Fatalf("unexpected tracking start: %q", project.TrackingStart)
 	}
 }
+
+func TestGanttColorValidation(t *testing.T) {
+	valid := []string{"", "red", "orange", "yellow", "green", "blue", "indigo", "violet"}
+	for _, color := range valid {
+		if !IsValidGanttColor(color) {
+			t.Errorf("expected %q to be valid", color)
+		}
+	}
+	if IsValidGanttColor("pink") {
+		t.Fatal("expected unsupported color to be invalid")
+	}
+}

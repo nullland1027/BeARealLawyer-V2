@@ -31,6 +31,7 @@ export namespace models {
 	    created_at: string;
 	    tracking_start: string;
 	    closed_at: string;
+	    gantt_color: string;
 	    sort_order: number;
 	
 	    static createFrom(source: any = {}) {
@@ -51,6 +52,7 @@ export namespace models {
 	        this.created_at = source["created_at"];
 	        this.tracking_start = source["tracking_start"];
 	        this.closed_at = source["closed_at"];
+	        this.gantt_color = source["gantt_color"];
 	        this.sort_order = source["sort_order"];
 	    }
 	
