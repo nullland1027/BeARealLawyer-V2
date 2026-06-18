@@ -112,7 +112,8 @@ export function ProjectModal({
     const updateField = (field: string, value: string) => {
         setEditingProject(new models.Project({
             ...editingProject,
-            [field]: value
+            [field]: value,
+            ...(field === 'status' && value !== '已结案' ? { closed_at: '' } : {})
         }));
     };
 
@@ -164,6 +165,30 @@ export function ProjectModal({
                         >
                             {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                         </select>
+                    </div>
+                </div>
+
+                <div className="form-row">
+                    <div className="form-col">
+                        <label>跟踪开始日期</label>
+                        <input
+                            type="date"
+                            value={editingProject.tracking_start || ''}
+                            onChange={e => updateField('tracking_start', e.target.value)}
+                        />
+                    </div>
+                    <div className="form-col">
+                        <label>结案日期</label>
+                        <input
+                            type="date"
+                            value={editingProject.closed_at || ''}
+                            min={editingProject.tracking_start || undefined}
+                            disabled={editingProject.status !== '已结案'}
+                            onChange={e => updateField('closed_at', e.target.value)}
+                        />
+                        {editingProject.status === '已结案' && !editingProject.closed_at && (
+                            <small className="date-hint">首次结案留空会自动填写今天；历史案件请手动补充</small>
+                        )}
                     </div>
                 </div>
 

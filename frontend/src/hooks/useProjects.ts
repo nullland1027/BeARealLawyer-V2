@@ -52,11 +52,12 @@ export function useProjects(): UseProjectsReturn {
         try {
             setProjects(updatedProjects);
             await UpdateProjects(updatedProjects);
+            await loadProjects();
         } catch (err) {
             console.error('Failed to update projects:', err);
             throw err;
         }
-    }, []);
+    }, [loadProjects]);
 
     return {
         projects,

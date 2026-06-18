@@ -1,0 +1,246 @@
+.gantt-panel {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gantt-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.gantt-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.gantt-checkbox input {
+  width: auto;
+  margin: 0;
+}
+
+.gantt-scale {
+  display: inline-flex;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.gantt-scale button {
+  border-radius: 0;
+  padding: 5px 12px;
+  background: var(--card-bg);
+  color: var(--text-color);
+}
+
+.gantt-scale button + button {
+  border-left: 1px solid var(--border-color);
+}
+
+.gantt-scale button.active {
+  background: #007bff;
+  color: #fff;
+}
+
+.gantt-summary {
+  margin-left: auto;
+  color: var(--text-color);
+  opacity: 0.6;
+  font-size: 13px;
+}
+
+.gantt-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--card-bg);
+}
+
+.gantt-canvas {
+  min-height: 100%;
+  position: relative;
+}
+
+.gantt-header,
+.gantt-row {
+  display: flex;
+  min-width: 100%;
+}
+
+.gantt-header {
+  height: 48px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--column-bg);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.gantt-project-header,
+.gantt-project-cell {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  border-right: 1px solid var(--border-color);
+  background: var(--card-bg);
+}
+
+.gantt-project-header {
+  z-index: 7;
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 600;
+  background: var(--column-bg);
+}
+
+.gantt-timeline-header {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.gantt-timeline-header span {
+  position: absolute;
+  top: 15px;
+  padding-left: 7px;
+  white-space: nowrap;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.gantt-row {
+  height: 62px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.gantt-project-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 0;
+  color: var(--text-color);
+  text-align: left;
+}
+
+.gantt-project-cell:hover {
+  background: var(--card-hover);
+}
+
+.gantt-status {
+  width: 9px;
+  height: 36px;
+  border-radius: 5px;
+  flex: 0 0 auto;
+  background: #748094;
+}
+
+.gantt-project-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gantt-project-copy strong,
+.gantt-project-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gantt-project-copy small {
+  opacity: 0.62;
+}
+
+.gantt-timeline-row {
+  position: relative;
+  flex: 0 0 auto;
+  background-image: linear-gradient(to right, var(--border-color) 1px, transparent 1px);
+}
+
+.gantt-bar {
+  position: absolute;
+  top: 15px;
+  height: 32px;
+  min-width: 4px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #748094;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+  white-space: nowrap;
+}
+
+.gantt-bar:hover {
+  filter: brightness(0.92);
+}
+
+.gantt-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt-bar em {
+  font-size: 11px;
+  font-style: normal;
+  opacity: 0.9;
+}
+
+.gantt-bar.missing-end {
+  background: rgba(108, 117, 125, 0.82);
+  border: 2px dashed rgba(255, 255, 255, 0.8);
+}
+
+.gantt-today-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 2px;
+  background: #dc3545;
+  pointer-events: none;
+}
+
+.gantt-today-line span {
+  position: sticky;
+  top: 4px;
+  display: inline-block;
+  transform: translateX(-50%);
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: #fff;
+  background: #dc3545;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.gantt-empty {
+  position: sticky;
+  left: 0;
+  width: 100vw;
+  padding: 50px 20px;
+  box-sizing: border-box;
+  text-align: center;
+  color: var(--text-color);
+  opacity: 0.55;
+}
+
+.status-等待接手 { background-color: #6c757d; }
+.status-正在处理 { background-color: #007bff; }
+.status-已交付 { background-color: #f0a500; }
+.status-已结案 { background-color: #28a745; }

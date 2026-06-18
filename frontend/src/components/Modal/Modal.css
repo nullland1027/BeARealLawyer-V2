@@ -50,6 +50,15 @@
   flex: 1;
 }
 
+.date-hint {
+  display: block;
+  margin-top: -10px;
+  margin-bottom: 13px;
+  color: var(--text-color);
+  opacity: 0.6;
+  font-size: 0.75rem;
+}
+
 /* File List */
 .file-list {
   border: 1px solid var(--input-border);

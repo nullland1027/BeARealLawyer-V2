@@ -84,6 +84,89 @@ func TestSaveProjectReturnsPersistenceError(t *testing.T) {
 	}
 }
 
+func TestApplyTrackingDatesForLifecycle(t *testing.T) {
+	now := time.Date(2026, time.June, 18, 12, 0, 0, 0, time.Local)
+	active := models.Project{Status: "正在处理", TrackingStart: "2026-06-01"}
+	closed := active
+	closed.Status = models.ClosedStatus
+
+	if err := applyTrackingDates(&closed, &active, now); err != nil {
+		t.Fatal(err)
+	}
+	if closed.ClosedAt != "2026-06-18" {
+		t.Fatalf("unexpected closed date: %q", closed.ClosedAt)
+	}
+
+	reopened := closed
+	reopened.Status = "正在处理"
+	if err := applyTrackingDates(&reopened, &closed, now); err != nil {
+		t.Fatal(err)
+	}
+	if reopened.ClosedAt != "" {
+		t.Fatalf("reopened project retained closed date: %q", reopened.ClosedAt)
+	}
+}
+
+func TestApplyTrackingDatesPreservesUnknownHistoricalClosedDate(t *testing.T) {
+	now := time.Date(2026, time.June, 18, 12, 0, 0, 0, time.Local)
+	previous := models.Project{Status: models.ClosedStatus, TrackingStart: "2024-01-01"}
+	updated := previous
+
+	if err := applyTrackingDates(&updated, &previous, now); err != nil {
+		t.Fatal(err)
+	}
+	if updated.ClosedAt != "" {
+		t.Fatalf("historical project received a fabricated closed date: %q", updated.ClosedAt)
+	}
+}
+
+func TestApplyTrackingDatesValidatesRange(t *testing.T) {
+	project := models.Project{
+		Status:        models.ClosedStatus,
+		TrackingStart: "2026-06-18",
+		ClosedAt:      "2026-06-17",
+	}
+	if err := applyTrackingDates(&project, nil, time.Now()); err == nil {
+		t.Fatal("expected closed date before tracking start to fail")
+	}
+}
+
+func TestUpdateProjectsAppliesClosedAndReopenedDates(t *testing.T) {
+	handler := newTestProjectHandler(t)
+	saved, err := handler.SaveProject(models.Project{
+		Name:          "状态流转案件",
+		Status:        "正在处理",
+		TrackingStart: "2026-01-01",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	saved.Status = models.ClosedStatus
+	if err := handler.UpdateProjects([]models.Project{saved}); err != nil {
+		t.Fatal(err)
+	}
+	projects, err := handler.GetProjects()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if projects[0].ClosedAt == "" {
+		t.Fatal("dragging to closed did not set closed date")
+	}
+
+	projects[0].Status = "正在处理"
+	if err := handler.UpdateProjects(projects); err != nil {
+		t.Fatal(err)
+	}
+	projects, err = handler.GetProjects()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if projects[0].ClosedAt != "" {
+		t.Fatalf("reopened project retained closed date: %q", projects[0].ClosedAt)
+	}
+}
+
 func newTestProjectHandler(t *testing.T) *ProjectHandler {
 	t.Helper()
 	return NewProjectHandler(repository.NewProjectRepositoryAtPath(filepath.Join(t.TempDir(), "projects.json")))

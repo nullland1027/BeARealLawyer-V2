@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"be-a-real-lawyer-v2/internal/models"
 	"be-a-real-lawyer-v2/internal/repository"
@@ -31,9 +32,20 @@ func (h *ProjectHandler) GetProjects() ([]models.Project, error) {
 
 // SaveProject creates or updates a project
 func (h *ProjectHandler) SaveProject(p models.Project) (models.Project, error) {
-	p.EnsureDefaults()
+	var previous *models.Project
+	var err error
+	if p.ID != "" {
+		previous, err = h.repo.FindByID(p.ID)
+		if err != nil {
+			return models.Project{}, fmt.Errorf("load existing project: %w", err)
+		}
+	}
+
 	if p.ID == "" {
 		p.ID = uuid.New().String()
+	}
+	if err := applyTrackingDates(&p, previous, time.Now()); err != nil {
+		return models.Project{}, err
 	}
 
 	if err := h.repo.Upsert(p); err != nil {
@@ -53,9 +65,56 @@ func (h *ProjectHandler) DeleteProject(id string) error {
 
 // UpdateProjects updates all projects (for reordering)
 func (h *ProjectHandler) UpdateProjects(projects []models.Project) error {
+	existing, err := h.repo.Load()
+	if err != nil {
+		return fmt.Errorf("load projects before update: %w", err)
+	}
+	existingByID := make(map[string]*models.Project, len(existing))
+	for i := range existing {
+		existingByID[existing[i].ID] = &existing[i]
+	}
+
+	now := time.Now()
+	for i := range projects {
+		if err := applyTrackingDates(&projects[i], existingByID[projects[i].ID], now); err != nil {
+			return err
+		}
+	}
 	if err := h.repo.Save(projects); err != nil {
 		return fmt.Errorf("update projects: %w", err)
 	}
+	return nil
+}
+
+func applyTrackingDates(project *models.Project, previous *models.Project, now time.Time) error {
+	project.EnsureDefaultsAt(now)
+
+	start, err := time.Parse(time.DateOnly, project.TrackingStart)
+	if err != nil {
+		return fmt.Errorf("跟踪开始日期无效: %q", project.TrackingStart)
+	}
+
+	if project.Status != models.ClosedStatus {
+		project.ClosedAt = ""
+		return nil
+	}
+
+	if project.ClosedAt == "" {
+		if previous == nil || previous.Status != models.ClosedStatus {
+			project.ClosedAt = now.Format(time.DateOnly)
+		} else {
+			return nil
+		}
+	}
+
+	closed, err := time.Parse(time.DateOnly, project.ClosedAt)
+	if err != nil {
+		return fmt.Errorf("结案日期无效: %q", project.ClosedAt)
+	}
+	if closed.Before(start) {
+		return fmt.Errorf("结案日期不能早于跟踪开始日期")
+	}
+
 	return nil
 }
 

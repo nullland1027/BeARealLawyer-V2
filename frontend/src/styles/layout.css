@@ -73,3 +73,32 @@
 .toolbar h3 {
   margin: 0;
 }
+
+.toolbar-title-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.view-switch {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+}
+
+.view-switch button {
+  padding: 6px 13px;
+  border-radius: 0;
+  color: var(--text-color);
+  background: var(--card-bg);
+}
+
+.view-switch button + button {
+  border-left: 1px solid var(--border-color);
+}
+
+.view-switch button.active {
+  color: #fff;
+  background: #007bff;
+}

@@ -79,6 +79,7 @@ export function useFileDrop(): UseFileDropReturn {
                     const info = await CheckPath(path);
                     const newProject = new models.Project();
                     newProject.status = "等待接手";
+                    newProject.tracking_start = new Date().toLocaleDateString('sv-SE');
                     newProject.name = info.name;
                     newProject.files = [info];
                     setDroppedProject(newProject);

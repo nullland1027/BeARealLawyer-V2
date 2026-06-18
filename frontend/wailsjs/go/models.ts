@@ -29,6 +29,8 @@ export namespace models {
 	    notes: string;
 	    files: FileLink[];
 	    created_at: string;
+	    tracking_start: string;
+	    closed_at: string;
 	    sort_order: number;
 	
 	    static createFrom(source: any = {}) {
@@ -47,6 +49,8 @@ export namespace models {
 	        this.notes = source["notes"];
 	        this.files = this.convertValues(source["files"], FileLink);
 	        this.created_at = source["created_at"];
+	        this.tracking_start = source["tracking_start"];
+	        this.closed_at = source["closed_at"];
 	        this.sort_order = source["sort_order"];
 	    }
 	

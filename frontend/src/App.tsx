@@ -8,6 +8,7 @@ import { Board } from './components/Board';
 import { ProjectModal } from './components/Modal';
 import { Toast } from './components/Toast';
 import { SettingsModal } from './components/Settings';
+import { Gantt } from './components/Gantt';
 
 // Hooks
 import { useToast, useProjects, useFileDrop, useTheme } from './hooks';
@@ -38,6 +39,13 @@ function getErrorMessage(error: unknown, fallback: string) {
     return fallback;
 }
 
+function getTodayDateInput() {
+    const today = new Date();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${today.getFullYear()}-${month}-${day}`;
+}
+
 function App() {
     // Custom Hooks
     const { toastMessage, toastType, showToast, hideToast } = useToast();
@@ -55,6 +63,7 @@ function App() {
 
     // Settings State
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+    const [view, setView] = useState<'board' | 'gantt'>('board');
 
     // Sidebar State
     const [sidebarWidth, setSidebarWidth] = useState(250);
@@ -210,6 +219,7 @@ function App() {
     const handleAdd = () => {
         const newProject = new models.Project();
         newProject.status = STATUSES[0];
+        newProject.tracking_start = getTodayDateInput();
         setEditingProject(newProject);
         setIsModalOpen(true);
     };
@@ -278,28 +288,38 @@ function App() {
             
             <div className="main-content">
                 <div className="toolbar">
-                    <h3>项目看板</h3>
+                    <div className="toolbar-title-group">
+                        <h3>{view === 'board' ? '项目看板' : '案件甘特图'}</h3>
+                        <div className="view-switch" aria-label="视图切换">
+                            <button className={view === 'board' ? 'active' : ''} onClick={() => setView('board')}>看板</button>
+                            <button className={view === 'gantt' ? 'active' : ''} onClick={() => setView('gantt')}>甘特图</button>
+                        </div>
+                    </div>
                     <button onClick={handleAdd}>+ 新建项目</button>
                 </div>
 
-                <DndContext 
-                    sensors={sensors}
-                    collisionDetection={closestCorners}
-                    onDragStart={handleDragStart}
-                    onDragOver={handleDragOver}
-                    onDragEnd={handleDragEnd}
-                >
-                    <Board projects={projects} onEdit={handleEdit} />
-                    <DragOverlay dropAnimation={dropAnimation}>
-                        {activeProject ? (
-                            <div className="card">
-                                <div className="card-title">{activeProject.name}</div>
-                                <div className="card-detail">👤 当事人: {activeProject.client}</div>
-                                <div className="card-detail">⚖️ 律师: {activeProject.lawyer}</div>
-                            </div>
-                        ) : null}
-                    </DragOverlay>
-                </DndContext>
+                {view === 'board' ? (
+                    <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCorners}
+                        onDragStart={handleDragStart}
+                        onDragOver={handleDragOver}
+                        onDragEnd={handleDragEnd}
+                    >
+                        <Board projects={projects} onEdit={handleEdit} />
+                        <DragOverlay dropAnimation={dropAnimation}>
+                            {activeProject ? (
+                                <div className="card">
+                                    <div className="card-title">{activeProject.name}</div>
+                                    <div className="card-detail">👤 当事人: {activeProject.client}</div>
+                                    <div className="card-detail">⚖️ 律师: {activeProject.lawyer}</div>
+                                </div>
+                            ) : null}
+                        </DragOverlay>
+                    </DndContext>
+                ) : (
+                    <Gantt projects={projects} onEdit={handleEdit} />
+                )}
             </div>
 
             {isModalOpen && editingProject && (
