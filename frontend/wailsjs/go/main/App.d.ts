@@ -6,7 +6,7 @@ export function CheckPath(arg1:string):Promise<models.FileLink>;
 
 export function DeleteAllProjects():Promise<number>;
 
-export function DeleteProject(arg1:string):Promise<boolean>;
+export function DeleteProject(arg1:string):Promise<void>;
 
 export function GetProjects():Promise<Array<models.Project>>;
 
@@ -20,4 +20,4 @@ export function SelectFiles():Promise<Array<models.FileLink>>;
 
 export function SelectFolder():Promise<Array<models.FileLink>>;
 
-export function UpdateProjects(arg1:Array<models.Project>):Promise<boolean>;
+export function UpdateProjects(arg1:Array<models.Project>):Promise<void>;

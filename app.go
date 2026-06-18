@@ -38,34 +38,34 @@ func (a *App) startup(ctx context.Context) {
 // --- Project Methods (exposed to frontend) ---
 
 // GetProjects returns all projects
-func (a *App) GetProjects() []models.Project {
+func (a *App) GetProjects() ([]models.Project, error) {
 	return a.projectHandler.GetProjects()
 }
 
 // SaveProject creates or updates a project
-func (a *App) SaveProject(p models.Project) models.Project {
+func (a *App) SaveProject(p models.Project) (models.Project, error) {
 	return a.projectHandler.SaveProject(p)
 }
 
 // DeleteProject removes a project by ID
-func (a *App) DeleteProject(id string) bool {
+func (a *App) DeleteProject(id string) error {
 	return a.projectHandler.DeleteProject(id)
 }
 
 // UpdateProjects updates all projects (for reordering)
-func (a *App) UpdateProjects(projects []models.Project) bool {
+func (a *App) UpdateProjects(projects []models.Project) error {
 	return a.projectHandler.UpdateProjects(projects)
 }
 
 // DeleteAllProjects removes all projects
-func (a *App) DeleteAllProjects() int {
+func (a *App) DeleteAllProjects() (int, error) {
 	return a.projectHandler.DeleteAllProjects()
 }
 
 // ImportProjectsFromFile opens a file dialog and imports projects from selected JSON file
 func (a *App) ImportProjectsFromFile() (int, error) {
 	fmt.Println("ImportProjectsFromFile called")
-	
+
 	// Open file dialog to select JSON file
 	selection, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
 		Title: "选择要导入的数据文件",
@@ -78,12 +78,12 @@ func (a *App) ImportProjectsFromFile() (int, error) {
 		fmt.Printf("File dialog error: %v\n", err)
 		return 0, fmt.Errorf("打开文件对话框失败: %w", err)
 	}
-	
+
 	if selection == "" {
 		fmt.Println("User cancelled file selection")
 		return 0, nil // User cancelled
 	}
-	
+
 	fmt.Printf("Selected file: %s\n", selection)
 
 	// Read file content
@@ -92,7 +92,7 @@ func (a *App) ImportProjectsFromFile() (int, error) {
 		fmt.Printf("Read file error: %v\n", err)
 		return 0, fmt.Errorf("读取文件失败: %w", err)
 	}
-	
+
 	fmt.Printf("File read successfully, size: %d bytes\n", len(data))
 
 	// Parse JSON
@@ -101,7 +101,7 @@ func (a *App) ImportProjectsFromFile() (int, error) {
 		fmt.Printf("JSON parse error: %v\n", err)
 		return 0, fmt.Errorf("解析JSON失败: %w", err)
 	}
-	
+
 	fmt.Printf("Parsed %d projects from file\n", len(projects))
 
 	// Import projects

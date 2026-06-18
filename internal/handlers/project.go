@@ -1,8 +1,8 @@
 package handlers
 
 import (
-	"context"
 	"fmt"
+	"strings"
 
 	"be-a-real-lawyer-v2/internal/models"
 	"be-a-real-lawyer-v2/internal/repository"
@@ -21,53 +21,55 @@ func NewProjectHandler(repo *repository.ProjectRepository) *ProjectHandler {
 }
 
 // GetProjects returns all projects
-func (h *ProjectHandler) GetProjects() []models.Project {
+func (h *ProjectHandler) GetProjects() ([]models.Project, error) {
 	projects, err := h.repo.Load()
 	if err != nil {
-		fmt.Printf("Error loading projects: %v\n", err)
-		return []models.Project{}
+		return nil, fmt.Errorf("load projects: %w", err)
 	}
-	return projects
+	return projects, nil
 }
 
 // SaveProject creates or updates a project
-func (h *ProjectHandler) SaveProject(p models.Project) models.Project {
+func (h *ProjectHandler) SaveProject(p models.Project) (models.Project, error) {
 	p.EnsureDefaults()
 	if p.ID == "" {
 		p.ID = uuid.New().String()
 	}
 
 	if err := h.repo.Upsert(p); err != nil {
-		fmt.Printf("Error saving project: %v\n", err)
+		return models.Project{}, fmt.Errorf("save project: %w", err)
 	}
 
-	return p
+	return p, nil
 }
 
 // DeleteProject removes a project by ID
-func (h *ProjectHandler) DeleteProject(id string) bool {
+func (h *ProjectHandler) DeleteProject(id string) error {
 	if err := h.repo.Delete(id); err != nil {
-		fmt.Printf("Error deleting project: %v\n", err)
-		return false
+		return fmt.Errorf("delete project: %w", err)
 	}
-	return true
+	return nil
 }
 
 // UpdateProjects updates all projects (for reordering)
-func (h *ProjectHandler) UpdateProjects(projects []models.Project) bool {
+func (h *ProjectHandler) UpdateProjects(projects []models.Project) error {
 	if err := h.repo.Save(projects); err != nil {
-		fmt.Printf("Error updating projects: %v\n", err)
-		return false
+		return fmt.Errorf("update projects: %w", err)
 	}
-	return true
+	return nil
 }
 
 // DeleteAllProjects removes all projects
-func (h *ProjectHandler) DeleteAllProjects() int {
-	projects, _ := h.repo.Load()
+func (h *ProjectHandler) DeleteAllProjects() (int, error) {
+	projects, err := h.repo.Load()
+	if err != nil {
+		return 0, fmt.Errorf("load projects: %w", err)
+	}
 	count := len(projects)
-	h.repo.Save([]models.Project{})
-	return count
+	if err := h.repo.Save([]models.Project{}); err != nil {
+		return 0, fmt.Errorf("delete all projects: %w", err)
+	}
+	return count, nil
 }
 
 // ImportProjects imports projects from a list, merging with existing data
@@ -78,24 +80,36 @@ func (h *ProjectHandler) ImportProjects(newProjects []models.Project) (int, erro
 	}
 
 	// Create a map of existing IDs for quick lookup
-	existingIDs := make(map[string]bool)
+	existingIDs := make(map[string]struct{})
 	for _, p := range existingProjects {
-		existingIDs[p.ID] = true
+		if p.ID != "" {
+			existingIDs[p.ID] = struct{}{}
+		}
 	}
 
 	// Add new projects that don't already exist
 	importedCount := 0
 	for _, p := range newProjects {
-		// Skip if already exists
-		if existingIDs[p.ID] {
+		p.ID = strings.TrimSpace(p.ID)
+		if p.ID != "" {
+			if _, exists := existingIDs[p.ID]; exists {
+				continue
+			}
+		}
+
+		if _, err := uuid.Parse(p.ID); err != nil {
+			p.ID = uuid.New().String()
+		}
+		if _, exists := existingIDs[p.ID]; exists {
 			continue
 		}
 
 		// Ensure defaults
 		p.EnsureDefaults()
-		
+
 		// Add to existing projects
 		existingProjects = append(existingProjects, p)
+		existingIDs[p.ID] = struct{}{}
 		importedCount++
 	}
 
@@ -111,9 +125,3 @@ func (h *ProjectHandler) ImportProjects(newProjects []models.Project) (int, erro
 
 	return importedCount, nil
 }
-
-// SetContext is a placeholder for wails context (not used here but may be needed)
-func (h *ProjectHandler) SetContext(ctx context.Context) {
-	// Reserved for future use
-}
-

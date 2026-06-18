@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { models, STATUSES } from '../../types';
 import { SelectFiles, SelectFolder, OpenFile } from '../../../wailsjs/go/main/App';
 import './Modal.css';
@@ -7,8 +7,8 @@ interface ProjectModalProps {
     project: models.Project;
     isOpen: boolean;
     onClose: () => void;
-    onSave: (project: models.Project) => void;
-    onDelete: (project: models.Project) => void;
+    onSave: (project: models.Project) => Promise<void>;
+    onDelete: (project: models.Project) => Promise<void>;
     showToast: (message: string, type: 'error' | 'success') => void;
 }
 
@@ -22,24 +22,39 @@ export function ProjectModal({
 }: ProjectModalProps) {
     const [editingProject, setEditingProject] = useState<models.Project>(project);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Reset state when project changes
-    if (project.id !== editingProject.id || project.name !== editingProject.name) {
+    useEffect(() => {
         setEditingProject(project);
         setShowDeleteConfirm(false);
-    }
+        setIsSubmitting(false);
+    }, [project]);
 
     if (!isOpen) return null;
 
-    const handleSave = () => {
-        onSave(editingProject);
-        onClose();
+    const handleSave = async () => {
+        setIsSubmitting(true);
+        try {
+            await onSave(editingProject);
+            onClose();
+        } catch {
+            // The parent displays the backend error; keep the modal open for retry.
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
         if (showDeleteConfirm) {
-            onDelete(editingProject);
-            onClose();
+            setIsSubmitting(true);
+            try {
+                await onDelete(editingProject);
+                onClose();
+            } catch {
+                // The parent displays the backend error; keep the modal open for retry.
+            } finally {
+                setIsSubmitting(false);
+            }
         } else {
             setShowDeleteConfirm(true);
         }
@@ -204,13 +219,16 @@ export function ProjectModal({
                         <button 
                             className="delete-btn" 
                             onClick={handleDelete}
+                            disabled={isSubmitting}
                             style={showDeleteConfirm ? {backgroundColor: '#a71d2a'} : {}}
                         >
                             {showDeleteConfirm ? '确认删除?' : '删除'}
                         </button>
                     )}
-                    <button className="secondary" onClick={onClose}>取消</button>
-                    <button onClick={handleSave}>保存</button>
+                    <button className="secondary" onClick={onClose} disabled={isSubmitting}>取消</button>
+                    <button onClick={handleSave} disabled={isSubmitting}>
+                        {isSubmitting ? '保存中...' : '保存'}
+                    </button>
                 </div>
             </div>
         </div>

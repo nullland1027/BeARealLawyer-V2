@@ -1,0 +1,37 @@
+package models
+
+import (
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+func TestProjectEnsureDefaults(t *testing.T) {
+	project := Project{}
+	project.EnsureDefaults()
+
+	if project.Status != "等待接手" {
+		t.Fatalf("unexpected default status: %q", project.Status)
+	}
+	if _, err := time.Parse(time.RFC3339Nano, project.CreatedAt); err != nil {
+		t.Fatalf("created_at is not RFC3339: %q: %v", project.CreatedAt, err)
+	}
+}
+
+func TestProjectCreatedAtRoundTrip(t *testing.T) {
+	const legacyTime = "2024-02-03 10:11:12"
+	project := Project{ID: "project-1", CreatedAt: legacyTime}
+
+	data, err := json.Marshal(project)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var decoded Project
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if decoded.CreatedAt != legacyTime {
+		t.Fatalf("created_at changed during round trip: got %q", decoded.CreatedAt)
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"be-a-real-lawyer-v2/internal/models"
 )
@@ -12,6 +13,7 @@ import (
 // ProjectRepository handles project data persistence
 type ProjectRepository struct {
 	dataPath string
+	mu       sync.RWMutex
 }
 
 // NewProjectRepository creates a new repository instance
@@ -31,8 +33,21 @@ func NewProjectRepository() *ProjectRepository {
 	}
 }
 
+// NewProjectRepositoryAtPath creates a repository at a specific path.
+// It is useful for tests and explicit data migrations.
+func NewProjectRepositoryAtPath(dataPath string) *ProjectRepository {
+	return &ProjectRepository{dataPath: dataPath}
+}
+
 // Load retrieves all projects from storage
 func (r *ProjectRepository) Load() ([]models.Project, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+
+	return r.load()
+}
+
+func (r *ProjectRepository) load() ([]models.Project, error) {
 	data, err := os.ReadFile(r.dataPath)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -51,17 +66,57 @@ func (r *ProjectRepository) Load() ([]models.Project, error) {
 
 // Save persists all projects to storage
 func (r *ProjectRepository) Save(projects []models.Project) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	return r.save(projects)
+}
+
+func (r *ProjectRepository) save(projects []models.Project) error {
 	data, err := json.MarshalIndent(projects, "", "  ")
 	if err != nil {
 		return err
 	}
 
-	return os.WriteFile(r.dataPath, data, 0644)
+	if err := os.MkdirAll(filepath.Dir(r.dataPath), 0755); err != nil {
+		return fmt.Errorf("create data directory: %w", err)
+	}
+
+	tempFile, err := os.CreateTemp(filepath.Dir(r.dataPath), ".projects-*.tmp")
+	if err != nil {
+		return fmt.Errorf("create temporary data file: %w", err)
+	}
+	tempPath := tempFile.Name()
+	defer os.Remove(tempPath)
+
+	if err := tempFile.Chmod(0600); err != nil {
+		tempFile.Close()
+		return fmt.Errorf("set data file permissions: %w", err)
+	}
+	if _, err := tempFile.Write(data); err != nil {
+		tempFile.Close()
+		return fmt.Errorf("write temporary data file: %w", err)
+	}
+	if err := tempFile.Sync(); err != nil {
+		tempFile.Close()
+		return fmt.Errorf("sync temporary data file: %w", err)
+	}
+	if err := tempFile.Close(); err != nil {
+		return fmt.Errorf("close temporary data file: %w", err)
+	}
+	if err := os.Rename(tempPath, r.dataPath); err != nil {
+		return fmt.Errorf("replace data file: %w", err)
+	}
+
+	return nil
 }
 
 // FindByID finds a project by its ID
 func (r *ProjectRepository) FindByID(id string) (*models.Project, error) {
-	projects, err := r.Load()
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+
+	projects, err := r.load()
 	if err != nil {
 		return nil, err
 	}
@@ -77,7 +132,10 @@ func (r *ProjectRepository) FindByID(id string) (*models.Project, error) {
 
 // Delete removes a project by ID
 func (r *ProjectRepository) Delete(id string) error {
-	projects, err := r.Load()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	projects, err := r.load()
 	if err != nil {
 		return err
 	}
@@ -89,12 +147,15 @@ func (r *ProjectRepository) Delete(id string) error {
 		}
 	}
 
-	return r.Save(newProjects)
+	return r.save(newProjects)
 }
 
 // Upsert creates or updates a project
 func (r *ProjectRepository) Upsert(project models.Project) error {
-	projects, err := r.Load()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	projects, err := r.load()
 	if err != nil {
 		return err
 	}
@@ -112,5 +173,5 @@ func (r *ProjectRepository) Upsert(project models.Project) error {
 		projects = append([]models.Project{project}, projects...)
 	}
 
-	return r.Save(projects)
+	return r.save(projects)
 }

@@ -32,6 +32,12 @@ import {
     sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
 
+function getErrorMessage(error: unknown, fallback: string) {
+    if (error instanceof Error) return error.message;
+    if (typeof error === 'string') return error;
+    return fallback;
+}
+
 function App() {
     // Custom Hooks
     const { toastMessage, toastType, showToast, hideToast } = useToast();
@@ -192,7 +198,12 @@ function App() {
             p.sort_order = index;
         });
 
-        await updateProjects(currentProjects);
+        try {
+            await updateProjects(currentProjects);
+        } catch (error) {
+            await loadProjects();
+            showToast(getErrorMessage(error, '项目排序保存失败'), 'error');
+        }
     };
 
     // --- UI Handlers ---
@@ -209,14 +220,24 @@ function App() {
     };
 
     const handleSave = async (p: models.Project) => {
-        await saveProject(p);
-        showToast('项目已保存', 'success');
+        try {
+            await saveProject(p);
+            showToast('项目已保存', 'success');
+        } catch (error) {
+            showToast(getErrorMessage(error, '项目保存失败'), 'error');
+            throw error;
+        }
     };
 
     const handleDelete = async (p: models.Project) => {
         if (p.id) {
-            await deleteProject(p.id);
-            showToast('项目已删除', 'success');
+            try {
+                await deleteProject(p.id);
+                showToast('项目已删除', 'success');
+            } catch (error) {
+                showToast(getErrorMessage(error, '项目删除失败'), 'error');
+                throw error;
+            }
         }
     };
 
