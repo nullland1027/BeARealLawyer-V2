@@ -1,34 +1,30 @@
-# Be a Real Lawyer v2
+<h1 align="center">Be a Real Lawyer · 律师工作台</h1>
+<p align="center">把案件文件夹拖进侧边栏，从接手到结案，用一张看板跟踪进度。</p>
+<p align="center">Wails 2.11　·　Go 1.23　·　React 18　·　TypeScript</p>
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-B42318" alt="MIT + No Claude · MITNC-1.0"></a></p>
 
-一个使用 Wails 构建的本地律师案件管理桌面应用。案件以看板形式展示，支持状态流转、排序、文件引用和旧版数据导入。
+## 从一个案件开始
 
-## 技术栈
+| 工作 | 操作 |
+| --- | --- |
+| 建立案件 | 将文件夹拖进侧边栏，或手动新建案件 |
+| 更新进度 | 在「等待接手」「正在处理」「已交付」「已结案」之间拖动卡片 |
+| 整理材料 | 关联文件或文件夹，直接用系统默认应用打开 |
+| 迁移数据 | 从旧版 JSON 导入案件 |
 
-- Go 1.23
-- Wails v2.11
-- React 18 + TypeScript
-- Vite 3
-- dnd-kit
+[切换到 gantt 分支](https://github.com/nullland1027/BeARealLawyer-V2/tree/gantt) 查看甘特图和图片转扫描 PDF 功能。
 
-## 主要功能
-
-- 创建、编辑和删除案件
-- 按“等待接手、正在处理、已交付、已结案”管理案件状态
-- 拖拽案件调整状态和顺序
-- 关联本地文件或文件夹，并使用系统默认应用打开
-- 将文件夹拖入侧边栏快速创建案件
-- 从旧版 JSON 文件导入数据
-- 日间、夜间及跟随系统主题
+看板支持拖动排序，界面可使用日间、夜间主题或跟随系统。
 
 ## 本地开发
 
-环境要求：
+开发环境
 
 - Go 1.23 或更高版本
 - Node.js 18 或更高版本
 - Wails CLI v2.11
 
-安装前端依赖：
+安装前端依赖
 
 ```bash
 cd frontend
@@ -36,13 +32,13 @@ npm install
 cd ..
 ```
 
-启动开发模式：
+启动开发模式
 
 ```bash
 wails dev
 ```
 
-构建桌面应用：
+构建桌面应用
 
 ```bash
 wails build
@@ -50,14 +46,14 @@ wails build
 
 ## 测试与检查
 
-前端类型检查和生产构建：
+前端类型检查和生产构建
 
 ```bash
 cd frontend
 npm run build
 ```
 
-后端测试和静态检查：
+后端测试和静态检查
 
 ```bash
 go test -race ./...
@@ -84,7 +80,7 @@ go vet ./...
 
 ## 数据存储
 
-案件数据保存在当前用户目录下：
+案件数据保存在当前用户目录下
 
 ```text
 ~/.be-a-real-lawyer/projects.json
@@ -92,8 +88,12 @@ go vet ./...
 
 保存时会先写入同目录临时文件，再原子替换正式文件。数据文件权限设置为仅当前用户可读写。应用仅保存文件路径，不会复制或上传关联文件。
 
-修改 Go 侧公开方法或模型后，重新生成前端绑定：
+修改 Go 侧公开方法或模型后，重新生成前端绑定
 
 ```bash
 wails generate module
 ```
+
+## 许可
+
+本项目原创内容采用 [MIT + No Claude（MITNC-1.0）](LICENSE)。第三方依赖与素材沿用各自的许可。
