@@ -14,10 +14,16 @@ export function ImportProjectsFromFile():Promise<number>;
 
 export function OpenFile(arg1:string):Promise<void>;
 
+export function ReadScanImage(arg1:string):Promise<string>;
+
 export function SaveProject(arg1:models.Project):Promise<models.Project>;
+
+export function SaveScanPDF(arg1:string,arg2:string):Promise<string>;
 
 export function SelectFiles():Promise<Array<models.FileLink>>;
 
 export function SelectFolder():Promise<Array<models.FileLink>>;
+
+export function SelectScanImages():Promise<Array<models.FileLink>>;
 
 export function UpdateProjects(arg1:Array<models.Project>):Promise<void>;

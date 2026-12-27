@@ -68,6 +68,11 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  --wails-draggable: drag;
+}
+
+.toolbar > * {
+  --wails-draggable: no-drag;
 }
 
 .toolbar h3 {

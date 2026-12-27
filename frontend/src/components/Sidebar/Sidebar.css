@@ -8,6 +8,16 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  --wails-draggable: drag;
+}
+
+.sidebar > * {
+  --wails-draggable: no-drag;
+}
+
+/* The hidden macOS title bar places the traffic lights over the webview. */
+.platform-macos .sidebar {
+  padding-top: 52px;
 }
 
 .sidebar-header {
@@ -192,4 +202,3 @@
 .settings-text {
   font-weight: 500;
 }
-

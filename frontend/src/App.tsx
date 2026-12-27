@@ -9,6 +9,9 @@ import { ProjectModal } from './components/Modal';
 import { Toast } from './components/Toast';
 import { SettingsModal } from './components/Settings';
 import { Gantt } from './components/Gantt';
+import { ToolsHome } from './components/ToolsHome';
+import { ScanTool } from './components/Scanner/ScanTool';
+import { ThemeMode } from './hooks/useTheme';
 
 // Hooks
 import { useToast, useProjects, useFileDrop, useTheme } from './hooks';
@@ -46,12 +49,15 @@ function getTodayDateInput() {
     return `${today.getFullYear()}-${month}-${day}`;
 }
 
-function App() {
+function CaseManager({ onHome, theme, setTheme }: {
+    onHome: () => void;
+    theme: ThemeMode;
+    setTheme: (theme: ThemeMode) => void;
+}) {
     // Custom Hooks
     const { toastMessage, toastType, showToast, hideToast } = useToast();
     const { projects, loadProjects, saveProject, deleteProject, updateProjects, setProjects } = useProjects();
     const { isDragOverDropZone, droppedProject, clearDroppedProject } = useFileDrop();
-    const { theme, setTheme } = useTheme();
 
     // DnD State
     const [activeId, setActiveId] = useState<string | null>(null);
@@ -289,6 +295,7 @@ function App() {
             <div className="main-content">
                 <div className="toolbar">
                     <div className="toolbar-title-group">
+                        <button className="secondary" onClick={onHome}>‹ 工具集</button>
                         <h3>{view === 'board' ? '项目看板' : '案件甘特图'}</h3>
                         <div className="view-switch" aria-label="视图切换">
                             <button className={view === 'board' ? 'active' : ''} onClick={() => setView('board')}>看板</button>
@@ -349,6 +356,19 @@ function App() {
             />
         </div>
     );
+}
+
+function App() {
+    const [tool, setTool] = useState<'home' | 'cases' | 'scan'>('home');
+    const { theme, setTheme } = useTheme();
+
+    if (tool === 'cases') {
+        return <CaseManager onHome={() => setTool('home')} theme={theme} setTheme={setTheme} />;
+    }
+    if (tool === 'scan') {
+        return <ScanTool onHome={() => setTool('home')} />;
+    }
+    return <ToolsHome onSelect={setTool} />;
 }
 
 export default App;

@@ -35,6 +35,7 @@ func main() {
 		Mac: &mac.Options{
 			WebviewIsTransparent: false,
 			WindowIsTranslucent:  false,
+			TitleBar:             mac.TitleBarHidden(),
 		},
 		Bind: []interface{}{
 			app,

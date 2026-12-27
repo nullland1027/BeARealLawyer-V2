@@ -26,8 +26,16 @@ export function OpenFile(arg1) {
   return window['go']['main']['App']['OpenFile'](arg1);
 }
 
+export function ReadScanImage(arg1) {
+  return window['go']['main']['App']['ReadScanImage'](arg1);
+}
+
 export function SaveProject(arg1) {
   return window['go']['main']['App']['SaveProject'](arg1);
+}
+
+export function SaveScanPDF(arg1, arg2) {
+  return window['go']['main']['App']['SaveScanPDF'](arg1, arg2);
 }
 
 export function SelectFiles() {
@@ -36,6 +44,10 @@ export function SelectFiles() {
 
 export function SelectFolder() {
   return window['go']['main']['App']['SelectFolder']();
+}
+
+export function SelectScanImages() {
+  return window['go']['main']['App']['SelectScanImages']();
 }
 
 export function UpdateProjects(arg1) {

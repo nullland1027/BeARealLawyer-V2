@@ -1,0 +1,49 @@
+.tools-home {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  text-align: left;
+  background: var(--sidebar-bg);
+}
+
+.tools-header {
+  padding: 25px 40px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 15px;
+  font-weight: 600;
+  --wails-draggable: drag;
+}
+
+.platform-macos .tools-header { padding-top: 48px; }
+
+.tools-intro, .tools-grid, .tools-local {
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tools-intro { padding: 64px 40px 30px; }
+.tools-eyebrow { color: #007bff; font-size: 12px; letter-spacing: 2px; }
+.tools-intro h1 { font-size: 30px; margin: 15px 0; }
+.tools-intro > p:last-child { opacity: .65; }
+.tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; padding: 0 40px; }
+.tool-card {
+  padding: 30px;
+  text-align: left;
+  background: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.tool-card:hover { background: var(--card-bg); border-color: #007bff; box-shadow: 0 8px 28px rgba(0, 80, 180, .08); }
+.tool-card h2 { font-size: 21px; margin: 22px 0 12px; }
+.tool-card p { font-size: 14px; line-height: 1.8; opacity: .7; min-height: 50px; }
+.tool-icon { font-size: 32px; color: #007bff; }
+.tool-enter { display: flex; justify-content: space-between; margin-top: 28px; color: #007bff; font-size: 14px; }
+.tools-local { padding: 26px 40px; font-size: 12px; opacity: .55; }
+
+@media (max-width: 650px) {
+  .tools-grid { grid-template-columns: 1fr; }
+  .tools-intro { padding-top: 32px; }
+}
